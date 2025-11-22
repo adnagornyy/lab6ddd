@@ -1,0 +1,165 @@
+// lab6teast.cpp: определяет точку входа для приложения.
+//
+
+#include "lab6teast.h"
+#include <iostream>
+
+using namespace std;
+
+void matrix();
+void pointers();
+
+int* findZeroRows(int** arr, int rows, int cols, int& count);
+void removeRow(int**& arr, int& rows, int cols, int rowDel);
+void displayMatrix(int** arr, int rows, int cols);
+void swapValues(int*& a, int*& b);
+
+int main() {
+    setlocale(LC_ALL, "");
+    matrix();
+    pointers();
+    return 0;
+}
+void matrix() {
+    cout << "обработка матрицы" << endl;
+    // ввод с проверкой
+
+    int** array = (int**)malloc(sizeof(int*) * 2);
+    for (int i = 0; i < 2; i++) {
+        array[i] = (int*)malloc(sizeof(int) * 2);
+    }
+
+    do {
+        cout << "введите матрицу 2x2" << endl;
+        cin >> array[0][0] >> array[0][1] >> array[1][0] >> array[1][1];
+
+        if (array[0][0] < 0 || array[0][1] < 0) {
+            cout << "ошибка, повторите ввод" << endl;
+        }
+    } while (array[0][0] < 0 || array[0][1] < 0);
+
+    //  расширяем матрицу
+    int r = 2 + array[0][0];
+    int c = 2 + array[0][1];
+
+    array = (int**)realloc(array, sizeof(int) * r);
+    for (int i = 0; i < r; i++) {
+        array[i] = (int*)calloc(c, sizeof(int));
+    }
+
+
+    // заполнение расширенной матрицы
+    for (int i = 0; i < r; ++i) {
+        for (int j = 0; j < c; ++j) {
+            array[i][j] = i * array[1][0] + j * array[1][1];
+        }
+    }
+    // сохранение исходной матрицы в правом нижнем углу
+    array[array[0][0]][array[0][1]] = array[0][0];
+    array[array[0][0]][array[0][1] + 1] = array[0][1];
+    array[array[0][0] + 1][array[0][1]] = array[1][0];
+    array[array[0][0] + 1][array[0][1] + 1] = array[1][1];
+
+    cout << "расширенная матрица" << endl;
+    displayMatrix(array, r, c);
+
+    // поиск и удаление строк с нулями
+    int count = 0;
+    int* zeroRows = findZeroRows(array, r, c, count);
+
+    cout << "найдено " << count << " строк с нулями  ";
+    for (int i = 0; i < count; ++i) {
+        cout << zeroRows[i] << " ";
+    }
+    cout << endl;
+
+    // удаление строк, содержащих нули
+    for (int i = count - 1; i >= 0; --i) {
+        removeRow(array, r, c, zeroRows[i]);
+    }
+
+    cout << "финальная " << endl;
+    displayMatrix(array, r, c);
+
+    // освобождение памяти
+    free(zeroRows);
+    for (int i = 0; i < r; ++i) {
+        free(array[i]);
+    }
+    free(array);
+}
+
+int* findZeroRows(int** arr, int rows, int cols, int& count) {
+    int* zeroRows = NULL;
+    count = 0;
+
+    // поиск по строкам и столбцам
+    for (int i = 0; i < rows; ++i) {
+        for (int j = 0; j < cols; ++j) {
+            if (arr[i][j] == 0) {
+
+                ++count;
+
+                if (zeroRows == NULL) {
+                    zeroRows = (int*)malloc(count * sizeof(int));
+                }
+                else {
+                    zeroRows = (int*)realloc(zeroRows, count * sizeof(int));
+                }
+                zeroRows[count - 1] = i;
+                break;
+            }
+        }
+    }
+
+    return zeroRows;
+}
+
+
+void removeRow(int**& arr, int& rows, int cols, int rowDel) {
+
+    if (rowDel < 0 || rowDel >= rows) {
+        return;
+    }
+    free(arr[rowDel]);
+    // cдвигаем указатели строки 
+    for (int i = rowDel; i < rows - 1; ++i) {
+        arr[i] = arr[i + 1];
+    }
+    rows--;
+    arr = (int**)realloc(arr, rows * sizeof(int*));
+}
+
+// вывод
+void displayMatrix(int** arr, int rows, int cols) {
+    for (int i = 0; i < rows; ++i) {
+        for (int j = 0; j < cols; ++j) {
+            cout << arr[i][j] << "\t";
+        }
+        cout << endl;
+    }
+}
+
+void pointers() {
+    cout << endl << "указатели" << endl;
+    int valA, valB;
+    cout << "введите a ";
+    cin >> valA;
+    cout << "введите b ";
+    cin >> valB;
+
+    int* a = new int(valA);
+    int* b = new int(valB);
+    cout << "начальные a " << *a << " b " << *b << endl;
+    *a = *a * 2;
+    cout << "после удвоения a " << *a << endl;
+
+    swapValues(a, b);
+    cout << "после обмена a " << *a << ", b " << *b << endl;
+}
+
+void swapValues(int*& a, int*& b) {
+    int t = *a;
+    *a = *b;
+    *b = t;
+}
